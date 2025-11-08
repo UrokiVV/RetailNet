@@ -1,0 +1,191 @@
+{% extends 'base/base.html' %}
+
+{% block title %}{{ shop.name }} - {{ product_type.name }} - RetailNet{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{% url 'products:home' %}">
+                    <i class="bi bi-house"></i> Главная
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="{% url 'products:shops' %}">Магазины</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="{% url 'products:shop_detail' shop.id %}">{{ shop.name }}</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">{{ product_type.name }}</li>
+        </ol>
+    </nav>
+
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center">
+                <div class="me-3">
+                    {% if product_type.type_id == 1 %}
+                        <i class="bi bi-laptop text-primary" style="font-size: 3rem;"></i>
+                    {% elif product_type.type_id == 2 %}
+                        <i class="bi bi-person-badge text-success" style="font-size: 3rem;"></i>
+                    {% elif product_type.type_id == 3 %}
+                        <i class="bi bi-basket text-warning" style="font-size: 3rem;"></i>
+                    {% else %}
+                        <i class="bi bi-box text-secondary" style="font-size: 3rem;"></i>
+                    {% endif %}
+                </div>
+                <div>
+                    <h1 class="mb-0">{{ product_type.name }}</h1>
+                    <p class="text-muted mb-0">
+                        <i class="bi bi-shop"></i> {{ shop.name }} • {{ products|length }} товаров
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back Button -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'products:shop_detail' shop.id %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Назад к категориям магазина
+            </a>
+        </div>
+    </div>
+
+    <!-- Products Grid -->
+    {% if products %}
+        <div class="row">
+            {% for product in products %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card product-card h-100">
+                        {% if product.image %}
+                            {% if product.image_url %}
+                            <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+                            {% endif %}
+                        {% else %}
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                            </div>
+                        {% endif %}
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">{{ product.name }}</h5>
+                            <p class="card-text text-muted">{{ product.description|truncatewords:15 }}</p>
+                            <div class="mt-auto">
+                                <p class="card-text">
+                                    <strong class="text-success">{{ product.price }} ₽</strong>
+                                </p>
+                                <div class="mb-2">
+                                    <small class="text-muted">
+                                        <i class="bi bi-tag"></i> 
+                                        {% for subtype_id, subtype_obj in product_subtypes.items %}
+                                            {% if subtype_id == product.product_subtype_id and subtype_obj %}
+                                                {{ subtype_obj.name }}
+                                            {% endif %}
+                                        {% endfor %}
+                                    </small>
+                                </div>
+                                <a href="{% url 'products:product_detail' product.id %}?from_shop=1&shop_id={{ shop.id }}" class="btn btn-primary w-100">
+                                    <i class="bi bi-eye"></i> Подробнее
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+            <div class="row mt-5">
+                <div class="col-12">
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1">
+                                        <i class="bi bi-chevron-double-left"></i>
+                                    </a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                                        <i class="bi bi-chevron-left"></i>
+                                    </a>
+                                </li>
+                            {% endif %}
+
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ num }}</span>
+                                    </li>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                                        <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">
+                                        <i class="bi bi-chevron-double-right"></i>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+        <!-- No Products -->
+        <div class="row">
+            <div class="col-12 text-center">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    В магазине "{{ shop.name }}" в категории "{{ product_type.name }}" пока нет товаров.
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Shop Info -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-info-circle"></i> Информация о магазине
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="card-text">
+                                <strong>Магазин:</strong> {{ shop.name }}<br>
+                                <strong>Адрес:</strong> {{ shop.address }}<br>
+                                <strong>Категория:</strong> {{ product_type.name }}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="card-text">
+                                <strong>Доступные категории:</strong><br>
+                                {% for type in shop_types %}
+                                    {{ type.name }}{% if not forloop.last %}, {% endif %}
+                                {% endfor %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base/manager_base.html' %}
+{% block title %}Товар добавлен — RetailNet{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="alert alert-success ">
+                <h4 class="alert-heading"><i class="bi bi-check2-circle"></i> Товар успешно добавлен!</h4>
+                <hr>
+                <p><b>{{ product.name }}</b></p>
+                {% if price %}
+                    <p>Цена: <b>{{ price }} ₽</b></p>
+                {% else %}
+                    <p>Цена: <b>{{ product.price }} ₽</b></p>
+                {% endif %}
+                {% if shop_names %}
+                    <p>Товар успешно добавлен в <b>{{ products_count }}</b> магазин(ов):</p>
+                    <ul>
+                        {% for shop_name in shop_names %}
+                            <li><b>{{ shop_name }}</b></li>
+                        {% endfor %}
+                    </ul>
+                {% elif products_count %}
+                    <p>Товар успешно добавлен в <b>{{ products_count }}</b> магазин(ов).</p>
+                {% else %}
+                    <p>Товар успешно добавлен в магазин: <b>{{ product.product_shop_id.name }}</b></p>
+                {% endif %}
+                <div class="d-flex gap-2 mt-4">
+                    <a href="{% url 'products:add_product' %}" class="btn btn-outline-success"><i class="bi bi-plus-circle"></i> Добавить ещё</a>
+                    <a href="{% url 'products:manager_entry' %}" class="btn btn-outline-primary">В панель менеджера</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

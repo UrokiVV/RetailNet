@@ -1,0 +1,29 @@
+{% extends 'base/manager_base.html' %}
+{% block title %}Выбор группы — Коррекция{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'products:manager_entry' %}">Панель менеджера</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products:edit_select_shop' %}">Коррекция товара / Выбор магазина</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products:edit_select_type' shop.id %}">{{ shop.name }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ type.name }}</li>
+        </ol>
+    </nav>
+    <h2 class="mb-4"><i class="bi bi-list-ul"></i> Магазин: {{ shop.name }} • Категория: {{ type.name }}</h2>
+    <div class="row">
+        {% for g in groups %}
+            <div class="col-md-6 col-lg-4 mb-3">
+                <a class="card h-100 text-decoration-none" href="{% url 'products:edit_select_product' shop.id type.type_id g.subtype_id %}">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">{{ g.name }}</h5>
+                        <span class="badge bg-primary">Выбрать</span>
+                    </div>
+                </a>
+            </div>
+        {% empty %}
+            <div class="col-12"><div class="alert alert-info">Нет групп в этой категории.</div></div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

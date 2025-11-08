@@ -1,0 +1,172 @@
+{% extends 'base/manager_base.html' %}
+{% block title %}Коррекция товара — RetailNet{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'products:manager_entry' %}">Панель менеджера</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products:edit_product' %}">Коррекция товара</a></li>
+            {% if product %}
+                {% with product_shop=product.product_shop_id %}
+                    <li class="breadcrumb-item"><a href="{% url 'products:edit_select_shop' %}">Коррекция товара / Выбор магазина</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'products:edit_select_type' product_shop.id %}">{{ product_shop.name }}</a></li>
+                    {% if product_type %}
+                        <li class="breadcrumb-item"><a href="{% url 'products:edit_select_group' product_shop.id product.product_type_id %}">{{ product_type.name }}</a></li>
+                    {% endif %}
+                    <li class="breadcrumb-item active" aria-current="page">Обновление данных</li>
+                {% endwith %}
+            {% endif %}
+        </ol>
+    </nav>
+
+    <h2 class="mb-4"><i class="bi bi-pencil"></i> Коррекция товара</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="bg-light p-4 card">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="mb-3">
+            <label class="form-label" for="id_name">Название</label>
+            {{ form.name }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="id_description">Описание</label>
+            {{ form.description }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="id_price">Цена</label>
+            {{ form.price }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Изображение</label>
+            {{ form.image }}
+            <div id="image-selection-area">
+                {% if product.image and product.image_url %}
+                <div id="current-image-preview" class="mb-2">
+                    <small class="text-muted d-block mb-2">Текущее изображение:</small>
+                    <img src="{{ product.image_url }}" alt="{{ product.name }}" class="img-thumbnail" style="max-width: 200px; max-height: 200px; object-fit: cover;" id="current-img">
+                    <div class="mt-2">
+                        <small class="text-muted" id="current-filename">{{ product.image|slice:"9:" }}</small>
+                    </div>
+                </div>
+                {% endif %}
+                <div id="selected-image-preview" style="display: none;" class="mb-2">
+                    <small class="text-muted d-block mb-2">Новое выбранное изображение:</small>
+                    <img id="preview-img" src="" alt="Preview" class="img-thumbnail" style="max-width: 200px; max-height: 200px; object-fit: cover;">
+                    <div class="mt-2">
+                        <small id="preview-filename" class="text-muted"></small>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-outline-primary" onclick="openImageSelector();">
+                    <i class="bi bi-images"></i> {% if product.image %}Изменить изображение{% else %}Выбрать изображение{% endif %}
+                </button>
+                <button type="button" class="btn btn-outline-secondary ms-2" id="clear-image-btn" style="display: none;" onclick="clearImageSelection();">
+                    <i class="bi bi-x-circle"></i> Очистить выбор
+                </button>
+            </div>
+            <small class="text-muted d-block mt-2">Нажмите "Выбрать изображение" для просмотра доступных изображений.</small>
+        </div>
+        {% if product_type %}
+            <div class="mb-3">
+                <label class="form-label">Категория (тип)</label>
+                <input type="text" class="form-control" value="{{ product_type.name }}" readonly>
+                <small class="text-muted">Категория не может быть изменена</small>
+            </div>
+        {% endif %}
+        <div class="mb-3">
+            <label class="form-label" for="id_product_subtype_id">Группа (подтип)</label>
+            {{ form.product_subtype_id }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Доступные магазины вашей фирмы:</label>
+            <div class="border p-3 rounded bg-light mb-3">
+                <ol class="mb-0">
+                    {% for shop in available_shops %}
+                        <li class="mb-2"><strong>{{ shop.name }}</strong> — {{ shop.address }}</li>
+                    {% endfor %}
+                </ol>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold" for="shop_numbers">
+                    Выполнить коррекцию в магазинах под номерами:
+                </label>
+                <input type="text" 
+                       class="form-control form-control-lg" 
+                       id="shop_numbers" 
+                       name="shop_numbers" 
+                       placeholder="Например: 1, 2, 3 или все"
+                       value="{% if request.POST.shop_numbers %}{{ request.POST.shop_numbers }}{% else %}все{% endif %}">
+                <small class="text-muted d-block mt-2">
+                    <strong>Инструкция:</strong> Оставьте в этой строке номера только тех магазинов, в которых нужно выполнить коррекцию товара. Остальные номера магазинов удалите из строки. Для коррекции во всех магазинах введите "все" или оставьте все номера через запятую.
+                </small>
+                {% if shop_numbers_error %}
+                    <div class="text-danger small mt-2">{{ shop_numbers_error }}</div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-warning"><i class="bi bi-save"></i> Сохранить изменения</button>
+            <a href="{% url 'products:manager_entry' %}" class="btn btn-outline-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Функция для открытия галереи изображений
+    function openImageSelector() {
+        const url = "{% url 'products:select_image' %}";
+        const width = 1200;
+        const height = 800;
+        const left = (screen.width - width) / 2;
+        const top = (screen.height - height) / 2;
+        
+        const popup = window.open(
+            url,
+            'imageSelector',
+            `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
+        );
+        
+        // Фокус на popup окне
+        if (popup) {
+            popup.focus();
+        }
+    }
+
+    // Функция для установки выбранного изображения (вызывается из popup)
+    function setSelectedImage(imagePath, imageUrl) {
+        // Устанавливаем значение в скрытое поле
+        document.getElementById('id_image').value = imagePath;
+        
+        // Показываем превью нового изображения
+        document.getElementById('preview-img').src = imageUrl;
+        document.getElementById('preview-filename').textContent = imagePath.split('/').pop();
+        document.getElementById('selected-image-preview').style.display = 'block';
+        document.getElementById('clear-image-btn').style.display = 'inline-block';
+    }
+
+    // Функция для очистки выбора изображения
+    function clearImageSelection() {
+        document.getElementById('id_image').value = '';
+        document.getElementById('selected-image-preview').style.display = 'none';
+        document.getElementById('clear-image-btn').style.display = 'none';
+    }
+
+    // Проверка localStorage при загрузке страницы (на случай, если popup был закрыт)
+    window.addEventListener('load', function() {
+        const selectedPath = localStorage.getItem('selectedImagePath');
+        const selectedUrl = localStorage.getItem('selectedImageUrl');
+        
+        if (selectedPath && selectedUrl) {
+            setSelectedImage(selectedPath, selectedUrl);
+            localStorage.removeItem('selectedImagePath');
+            localStorage.removeItem('selectedImageUrl');
+        }
+    });
+</script>
+{% endblock %}

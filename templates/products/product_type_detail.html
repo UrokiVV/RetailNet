@@ -1,0 +1,146 @@
+{% extends 'base/base.html' %}
+
+{% block title %}{{ product_type.name }} - RetailNet{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{% url 'products:home' %}">
+                    <i class="bi bi-house"></i> Главная
+                </a>
+            </li>
+            {% if from_shop and shop_id %}
+                <li class="breadcrumb-item">
+                    <a href="{% url 'products:shops' %}">Магазины</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{% url 'products:shop_detail' shop_id %}">Магазин</a>
+                </li>
+            {% endif %}
+            <li class="breadcrumb-item active" aria-current="page">{{ product_type.name }}</li>
+        </ol>
+    </nav>
+
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center">
+                <div class="me-3">
+                    {% if product_type.type_id == 1 %}
+                        <i class="bi bi-laptop text-primary" style="font-size: 3rem;"></i>
+                    {% elif product_type.type_id == 2 %}
+                        <i class="bi bi-person-badge text-success" style="font-size: 3rem;"></i>
+                    {% elif product_type.type_id == 3 %}
+                        <i class="bi bi-basket text-warning" style="font-size: 3rem;"></i>
+                    {% else %}
+                        <i class="bi bi-box text-secondary" style="font-size: 3rem;"></i>
+                    {% endif %}
+                </div>
+                <div>
+                    <h1 class="mb-0">{{ product_type.name }}</h1>
+                    <p class="text-muted mb-0">Выберите подкатегорию товаров</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back Button -->
+    <div class="row mb-4">
+        <div class="col-12">
+            {% if from_shop and shop_id %}
+                <a href="{% url 'products:shop_detail' shop_id %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Назад к магазину
+                </a>
+            {% else %}
+                <a href="{% url 'products:home' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Назад к категориям
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Subcategories -->
+    <div class="row">
+        {% for subtype in subtypes %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card category-card h-100" onclick="location.href='{% url 'products:product_subtype_detail' subtype.subtype_id %}'">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            {% if subtype.subtype_id <= 6 %}
+                                <!-- Electronics -->
+                                {% if subtype.subtype_id == 1 %}
+                                    <i class="bi bi-laptop text-primary" style="font-size: 2.5rem;"></i>
+                                {% elif subtype.subtype_id == 2 %}
+                                    <i class="bi bi-phone text-primary" style="font-size: 2.5rem;"></i>
+                                {% elif subtype.subtype_id == 3 %}
+                                    <i class="bi bi-watch text-primary" style="font-size: 2.5rem;"></i>
+                                {% elif subtype.subtype_id == 4 %}
+                                    <i class="bi bi-camera text-primary" style="font-size: 2.5rem;"></i>
+                                {% elif subtype.subtype_id == 5 %}
+                                    <i class="bi bi-tv text-primary" style="font-size: 2.5rem;"></i>
+                                {% elif subtype.subtype_id == 6 %}
+                                    <i class="bi bi-house-gear text-primary" style="font-size: 2.5rem;"></i>
+                                {% endif %}
+                            {% elif subtype.subtype_id <= 11 %}
+                                <!-- Clothing -->
+                                {% if subtype.subtype_id == 7 %}
+                                    <i class="bi bi-jacket text-success" style="font-size: 2.5rem;"></i>
+                                {% elif subtype.subtype_id == 8 %}
+                                    <i class="bi bi-snow text-success" style="font-size: 2.5rem;"></i>
+                                {% elif subtype.subtype_id == 9 %}
+                                    <i class="bi bi-jacket text-success" style="font-size: 2.5rem;"></i>
+                                {% elif subtype.subtype_id == 10 %}
+                                    <i class="bi bi-boot text-success" style="font-size: 2.5rem;"></i>
+                                {% elif subtype.subtype_id == 11 %}
+                                    <i class="bi bi-person-dress text-success" style="font-size: 2.5rem;"></i>
+                                {% endif %}
+                            {% else %}
+                                <!-- Food -->
+                                {% if subtype.subtype_id == 12 %}
+                                    <i class="bi bi-droplet text-warning" style="font-size: 2.5rem;"></i>
+                                {% elif subtype.subtype_id == 13 %}
+                                    <i class="bi bi-fish text-warning" style="font-size: 2.5rem;"></i>
+                                {% elif subtype.subtype_id == 14 %}
+                                    <i class="bi bi-cup text-warning" style="font-size: 2.5rem;"></i>
+                                {% elif subtype.subtype_id == 15 %}
+                                    <i class="bi bi-box text-warning" style="font-size: 2.5rem;"></i>
+                                {% elif subtype.subtype_id == 16 %}
+                                    <i class="bi bi-grain text-warning" style="font-size: 2.5rem;"></i>
+                                {% elif subtype.subtype_id == 17 %}
+                                    <i class="bi bi-candy text-warning" style="font-size: 2.5rem;"></i>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        <h5 class="card-title">{{ subtype.name }}</h5>
+                        <div class="mt-auto">
+                            <span class="badge bg-primary">
+                                <i class="bi bi-arrow-right"></i> Выбрать
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Info Card -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-info-circle"></i> Информация
+                    </h5>
+                    <p class="card-text">
+                        Выберите подкатегорию товаров, чтобы просмотреть доступные товары. 
+                        Каждый товар может быть доступен в нескольких магазинах с разными ценами.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

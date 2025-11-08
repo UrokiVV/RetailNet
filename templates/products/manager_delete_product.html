@@ -1,0 +1,22 @@
+{% extends 'base/manager_base.html' %}
+{% block title %}Удаление товаров — RetailNet{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'products:manager_entry' %}">Панель менеджера</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Удаление товаров</li>
+        </ol>
+    </nav>
+
+    <h2 class="mb-4"><i class="bi bi-trash"></i> Удаление товаров</h2>
+    <p class="text-muted">Начните с выбора магазина вашей фирмы, затем выберите категорию, группу и товар для удаления.</p>
+
+    <div class="d-flex gap-2">
+        <a href="{% url 'products:delete_select_shop' %}" class="btn btn-danger">
+            <i class="bi bi-chevron-right"></i> Перейти к выбору магазина
+        </a>
+        <a href="{% url 'products:manager_entry' %}" class="btn btn-outline-secondary">В панель менеджера</a>
+    </div>
+</div>
+{% endblock %}

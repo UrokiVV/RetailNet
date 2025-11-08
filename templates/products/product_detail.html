@@ -1,0 +1,182 @@
+{% extends 'base/base.html' %}
+
+{% block title %}{{ product.name }} - RetailNet{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{% url 'products:home' %}">
+                    <i class="bi bi-house"></i> Главная
+                </a>
+            </li>
+            {% if from_shop and shop %}
+                <li class="breadcrumb-item">
+                    <a href="{% url 'products:shops' %}">Магазины</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{% url 'products:shop_detail' shop.id %}">{{ shop.name }}</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{% url 'products:shop_products' shop.id product_type.type_id %}">{{ product_type.name }}</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+            {% else %}
+                <li class="breadcrumb-item">
+                    <a href="{% url 'products:product_type_detail' product_type.type_id %}">
+                        {{ product_type.name }}
+                    </a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{% url 'products:product_subtype_detail' product_subtype.subtype_id %}">
+                        {{ product_subtype.name }}
+                    </a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+            {% endif %}
+        </ol>
+    </nav>
+
+    <!-- Back Button -->
+    <div class="row mb-4">
+        <div class="col-12">
+            {% if from_shop and shop %}
+                <a href="{% url 'products:shop_products' shop.id product_type.type_id %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Назад к товарам магазина
+                </a>
+            {% else %}
+                <a href="{% url 'products:product_subtype_detail' product_subtype.subtype_id %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Назад к списку товаров
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Product Details -->
+    <div class="row">
+        <!-- Product Image -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                {% if product.image %}
+                    {% if product.image_url %}
+                    <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}" style="max-height: 500px; object-fit: cover;">
+                    {% endif %}
+                {% else %}
+                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 400px;">
+                        <i class="bi bi-image text-muted" style="font-size: 5rem;"></i>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Product Info -->
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h1 class="card-title">{{ product.name }}</h1>
+                    
+                    <!-- Price -->
+                    <div class="mb-3">
+                        <h3 class="text-success">{{ product.price }} ₽</h3>
+                    </div>
+
+                    <!-- Category Info -->
+                    <div class="mb-3">
+                        <span class="badge bg-primary me-2">{{ product_type.name }}</span>
+                        <span class="badge bg-secondary">{{ product_subtype.name }}</span>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-4">
+                        <h5>Описание</h5>
+                        <p class="card-text">{{ product.description }}</p>
+                    </div>
+
+                    <!-- Shops -->
+                    <h5>
+                        <i class="bi bi-shop"></i> Доступно в магазинах
+                    </h5>
+                    {% if many_shops %}
+                        <a class="btn btn-sm btn-link" data-bs-toggle="collapse" href="#collapseShopList">Показать/скрыть магазины ({{ shop_price_list|length }})</a>
+                    {% endif %}
+                    <div class="collapse {% if not many_shops %}show{% endif %}" id="collapseShopList">
+                        <div class="list-group">
+                            {% for sp in shop_price_list %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center
+                                {% if minprice is not None and sp.price == minprice %} list-group-item-success {% elif maxprice is not None and sp.price == maxprice and minprice != maxprice %} list-group-item-danger {% endif %}">
+                                    <div>
+                                        <b>{{ sp.shop.name }}</b> <span class="text-muted ms-2"><i class="bi bi-geo-alt"></i> {{ sp.shop.address }}</span>
+                                    </div>
+                                    <div>
+                                        <span class="badge bg-success">{{ sp.price }} ₽</span>
+                                        {% if minprice is not None and sp.price == minprice %}<span class="text-success ms-2"><i class="bi bi-arrow-down-circle"></i> самая низкая цена</span>{% endif %}
+                                        {% if maxprice is not None and sp.price == maxprice and minprice != maxprice %}<span class="text-danger ms-2"><i class="bi bi-arrow-up-circle"></i> самая высокая цена</span>{% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="mt-2 small fst-italic text-muted">
+                        {% if minprice is not None %}
+                            Минимальная цена: <b>{{ minprice }} ₽</b>
+                            {% if maxprice is not None and minprice != maxprice %}• Максимальная цена: <b>{{ maxprice }} ₽</b>{% endif %}
+                        {% endif %}
+                    </div>
+
+                    <!-- Additional Info -->
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <i class="bi bi-calendar"></i> 
+                            Добавлено: {{ product.created_at|date:"d.m.Y" }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    {% if similar_products %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3>
+                <i class="bi bi-grid-3x3-gap"></i> Похожие товары
+            </h3>
+            <p class="text-muted">Другие товары в категории "{{ product_subtype.name }}"</p>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for related_product in similar_products %}
+            <div class="col-md-4 mb-4">
+                <div class="card product-card h-100">
+                    {% if related_product.image %}
+                        {% if related_product.image_url %}
+                        <img src="{{ related_product.image_url }}" class="card-img-top" alt="{{ related_product.name }}" style="height: 200px; object-fit: cover;">
+                        {% endif %}
+                    {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ related_product.name }}</h5>
+                        <p class="card-text text-muted">{{ related_product.description|truncatewords:10 }}</p>
+                        <div class="mt-auto">
+                            <p class="card-text">
+                                <strong class="text-success">{{ related_product.price }} ₽</strong>
+                            </p>
+                            <a href="{% url 'products:product_detail' related_product.id %}" class="btn btn-outline-primary w-100">
+                                <i class="bi bi-eye"></i> Подробнее
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,215 @@
+{% extends 'base/manager_base.html' %}
+{% block title %}Выбор изображения — Панель менеджера{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'products:manager_entry' %}">Панель менеджера</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Выбор изображения</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="bi bi-images"></i> Выбор изображения товара</h2>
+            <p class="text-muted">Выберите изображение из доступных файлов. Кликните на изображение для выбора.</p>
+        </div>
+    </div>
+
+    <!-- Search Form -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <form method="get" action="{% url 'products:select_image' %}">
+                <div class="input-group">
+                    <input type="text" 
+                           class="form-control" 
+                           name="search" 
+                           placeholder="Поиск по имени файла..." 
+                           value="{{ search_query }}">
+                    <button class="btn btn-outline-primary" type="submit">
+                        <i class="bi bi-search"></i> Найти
+                    </button>
+                    {% if search_query %}
+                    <a href="{% url 'products:select_image' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> Сбросить
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+        <div class="col-md-6 text-end">
+            <p class="text-muted mb-0">
+                Найдено изображений: <strong>{{ total_images }}</strong>
+            </p>
+        </div>
+    </div>
+
+    <!-- Images Gallery -->
+    {% if images %}
+    <div class="row" id="image-gallery">
+        {% for image in images %}
+        <div class="col-md-3 col-lg-2 mb-4">
+            <div class="card image-select-card h-100" 
+                 data-image-path="{{ image.path }}"
+                 data-image-url="{{ image.url }}"
+                 style="cursor: pointer; transition: all 0.3s;">
+                <div class="card-img-wrapper" style="height: 150px; overflow: hidden; position: relative;">
+                    <img src="{{ image.url }}" 
+                         class="card-img-top" 
+                         alt="{{ image.filename }}"
+                         style="width: 100%; height: 100%; object-fit: cover;">
+                    <div class="selected-overlay" style="display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 123, 255, 0.3); border: 3px solid #007bff;">
+                        <div class="text-center text-white" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                            <i class="bi bi-check-circle-fill" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-2">
+                    <small class="text-muted d-block text-truncate" title="{{ image.filename }}">
+                        {{ image.filename }}
+                    </small>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">
+                    <i class="bi bi-chevron-left"></i> Предыдущая
+                </a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link"><i class="bi bi-chevron-left"></i> Предыдущая</span>
+            </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}">{{ num }}</a>
+                </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">
+                    Следующая <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Следующая <i class="bi bi-chevron-right"></i></span>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Изображения не найдены.
+        {% if search_query %}
+        Попробуйте изменить поисковый запрос.
+        {% else %}
+        Администратор должен загрузить изображения в директорию media/products.
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between">
+                <button type="button" class="btn btn-secondary" onclick="window.close();">
+                    <i class="bi bi-x-circle"></i> Отмена
+                </button>
+                <button type="button" class="btn btn-primary" id="select-btn" disabled onclick="selectImage();">
+                    <i class="bi bi-check-circle"></i> Выбрать изображение
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .image-select-card {
+        border: 2px solid transparent;
+        transition: all 0.3s;
+    }
+    .image-select-card:hover {
+        border-color: #007bff;
+        transform: translateY(-5px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    .image-select-card.selected {
+        border-color: #007bff;
+        box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+    }
+    .selected-overlay {
+        z-index: 10;
+    }
+</style>
+
+<script>
+    let selectedImagePath = null;
+    let selectedImageUrl = null;
+
+    // Обработка клика по изображению
+    document.addEventListener('DOMContentLoaded', function() {
+        const cards = document.querySelectorAll('.image-select-card');
+        
+        cards.forEach(card => {
+            card.addEventListener('click', function() {
+                // Убираем выделение со всех карточек
+                cards.forEach(c => {
+                    c.classList.remove('selected');
+                    c.querySelector('.selected-overlay').style.display = 'none';
+                });
+                
+                // Выделяем выбранную карточку
+                this.classList.add('selected');
+                this.querySelector('.selected-overlay').style.display = 'block';
+                
+                // Сохраняем выбранное изображение
+                selectedImagePath = this.dataset.imagePath;
+                selectedImageUrl = this.dataset.imageUrl;
+                
+                // Активируем кнопку выбора
+                document.getElementById('select-btn').disabled = false;
+            });
+        });
+    });
+
+    // Функция выбора изображения и возврата в форму
+    function selectImage() {
+        if (selectedImagePath) {
+            // Если открыто в popup окне
+            if (window.opener) {
+                // Передаем выбранное изображение в родительское окно
+                window.opener.setSelectedImage(selectedImagePath, selectedImageUrl);
+                window.close();
+            } else {
+                // Если открыто в обычном окне, используем localStorage
+                localStorage.setItem('selectedImagePath', selectedImagePath);
+                localStorage.setItem('selectedImageUrl', selectedImageUrl);
+                // Возвращаемся назад
+                window.history.back();
+            }
+        }
+    }
+</script>
+{% endblock %}
+

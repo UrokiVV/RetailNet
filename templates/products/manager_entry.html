@@ -1,0 +1,56 @@
+{% extends 'base/manager_base.html' %}
+
+{% block title %}Панель менеджера - RetailNet{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3">
+                <i class="bi bi-tools"></i> Панель менеджера
+            </h1>
+            <h5>Ваша фирма: <b>{{ request.user.userprofile.firm.name }}</b></h5>
+            <h6>Ваши магазины:</h6>
+            <ul>
+                {% for shop in request.user.userprofile.firm.shops.all %}
+                    <li>{{ shop.name }} &mdash; {{ shop.address }}</li>
+                {% empty %}
+                    <li class="text-muted">У вашей фирмы пока нет магазинов</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="row justify-content-center mt-4">
+        <div class="col-12 col-md-4 mb-3">
+            <a href="{% url 'products:home' %}" class="btn btn-lg btn-outline-primary w-100 p-4">
+                <i class="bi bi-eye"></i> Просмотр товаров
+            </a>
+        </div>
+        <div class="col-12 col-md-4 mb-3">
+            <a href="{% url 'products:add_product' %}" class="btn btn-lg btn-outline-success w-100 p-4">
+                <i class="bi bi-plus-circle"></i> Добавить товар
+            </a>
+        </div>
+        <div class="col-12 col-md-4 mb-3">
+            <a href="{% url 'products:edit_product' %}" class="btn btn-lg btn-outline-warning w-100 p-4">
+                <i class="bi bi-pencil"></i> Коррекция товара
+            </a>
+        </div>
+        <div class="col-12 col-md-4 mb-3">
+            <a href="{% url 'products:delete_product' %}" class="btn btn-lg btn-outline-danger w-100 p-4">
+                <i class="bi bi-trash"></i> Удаление товара
+            </a>
+        </div>
+        <div class="col-12 col-md-4 mb-3">
+            <a href="{% url 'products:report_firm' %}" class="btn btn-lg btn-outline-secondary w-100 p-4">
+                <i class="bi bi-graph-up"></i> Отчёт по фирме
+            </a>
+        </div>
+        <div class="col-12 col-md-4 mb-3">
+            <a href="{% url 'products:report_shops' %}" class="btn btn-lg btn-outline-secondary w-100 p-4">
+                <i class="bi bi-shop"></i> Отчёт по магазинам
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
